@@ -11,7 +11,7 @@ body {
 }
 
 header {
-    background: linear-gradient(135deg, #2c5f2d 0%, #97bc62 100%);
+    background: linear-gradient(135deg, #2c5f2d 0%, #97bc62 100%)
     color: white;
     padding: 1rem 0;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
@@ -51,7 +51,7 @@ nav a:hover {
 }
 
 .hero {
-    background: url('assets/images/ui/hero-bg.jpg') center/cover;
+    background: url('assets/images/ui/hero-bg.png') center/cover;
     height: 500px;
     display: flex;
     align-items: center;

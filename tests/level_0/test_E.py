@@ -1,101 +1,73 @@
 #!/usr/bin/env python3
 """
 Level 0 (練習) - Issue E のテストスクリプト
-問題: 施設一覧ページで、口コミのある施設が「評価なし」と表示され、口コミのない施設に星の評価が表示されている
-期待: 口コミのある施設には星の評価、口コミのない施設には「評価なし」が表示されること
+問題: ページ上部のヘッダーの背景（緑色のグラデーション）が消え、メニューの文字が見えない
+期待: styles.css の header の background と color が、それぞれ正しく区切られて指定されていること
 """
 
+import re
 import sys
-from playwright.sync_api import sync_playwright
+from pathlib import Path
 
 
-def test_spot_rating_display():
+def test_header_declarations():
     """
-    spots.htmlの施設一覧で、口コミの数に合った評価の表示になっているかをチェック
+    styles.css内のheaderのbackgroundとcolorが、セミコロンで正しく区切られているかをチェック
     """
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page()
+    project_root = Path(__file__).parent.parent.parent
+    styles_css = project_root / "frontend" / "styles.css"
 
-        try:
-            # spots.htmlにアクセス
-            page.goto('http://localhost:3001/spots.html', wait_until='networkidle')
+    if not styles_css.exists():
+        print(f"❌ エラー: {styles_css} が見つかりません")
+        return False
 
-            if page.locator('.spot-item').count() == 0:
-                print("❌ エラー: 施設が1件も読み込まれていません")
-                browser.close()
-                return False
+    with open(styles_css, 'r', encoding='utf-8') as f:
+        content = f.read()
 
-            # 施設ごとの口コミの数をAPIから取得
-            spots = page.evaluate('''async () => {
-                const response = await fetch('/api/spots');
-                return await response.json();
-            }''')
-            review_counts = {spot['spot_name']: spot['review_count'] for spot in spots}
+    # header のスタイルを探す（.header-content は対象にしない）
+    block_match = re.search(r'(?:^|\n)header\s*\{([^}]*)\}', content)
 
-            # 画面に表示されている施設名と評価の表示を取得
-            displayed = page.evaluate('''() => {
-                return Array.from(document.querySelectorAll('.spot-item')).map(item => {
-                    const name = item.querySelector('h3 a');
-                    const rating = item.querySelector('.spot-rating');
-                    return {
-                        name: name ? name.textContent.trim() : '',
-                        rating: rating ? rating.textContent.trim() : ''
-                    };
-                });
-            }''')
+    if not block_match:
+        print("❌ エラー: header のスタイルが見つかりません")
+        return False
 
-            all_valid = True
-            checked_with_reviews = 0
-            checked_without_reviews = 0
+    # CSSのコメントを除いてから、セミコロンで区切ってプロパティを1つずつ取り出す
+    block = re.sub(r'/\*.*?\*/', '', block_match.group(1), flags=re.DOTALL)
+    declarations = {}
+    for declaration in block.split(';'):
+        if ':' not in declaration:
+            continue
+        name, value = declaration.split(':', 1)
+        declarations[name.strip().lower()] = value.strip()
 
-            for item in displayed:
-                if item['name'] not in review_counts:
-                    continue
+    print(f"検出されたプロパティ: {', '.join(declarations.keys())}")
 
-                review_count = review_counts[item['name']]
-                shows_no_rating = '評価なし' in item['rating']
+    background = declarations.get('background', '')
+    color = declarations.get('color', '')
 
-                if review_count > 0:
-                    checked_with_reviews += 1
-                    if shows_no_rating:
-                        print(f"  ❌ {item['name']}: 口コミが{review_count}件あるのに「{item['rating']}」と表示されています")
-                        all_valid = False
-                else:
-                    checked_without_reviews += 1
-                    if not shows_no_rating:
-                        print(f"  ❌ {item['name']}: 口コミが0件なのに「{item['rating']}」と表示されています")
-                        all_valid = False
+    if not background:
+        print("❌ 不合格: header の background が見つかりません。Issue Eの「どうあるべきか」を確認してください。")
+        return False
 
-            browser.close()
+    # 値の中にコロンがあれば、次のプロパティとつながってしまっている
+    if ':' in background:
+        print("❌ 不合格: background の指定が、次の行とつながっています。Issue Eの「どうあるべきか」を確認してください。")
+        return False
 
-            print(f"口コミのある施設: {checked_with_reviews}件、口コミのない施設: {checked_without_reviews}件を確認しました")
+    if not color:
+        print("❌ 不合格: header の color が見つかりません。Issue Eの「どうあるべきか」を確認してください。")
+        return False
 
-            if checked_with_reviews == 0:
-                print("❌ エラー: 口コミのある施設を確認できませんでした")
-                return False
-
-            if all_valid:
-                print("✅ 合格: 口コミの数に合った評価が表示されています")
-                return True
-            else:
-                print("❌ 不合格: 評価の表示に問題があります。Issue Eの「どうあるべきか」を確認してください。")
-                return False
-
-        except Exception as e:
-            print(f"❌ エラー: テスト実行中にエラーが発生しました: {e}")
-            browser.close()
-            return False
+    print("✅ 合格: background と color が正しく区切られて指定されています")
+    return True
 
 
 def main():
     print("=" * 60)
-    print("Level 0 (練習) - Issue E: 施設一覧の評価の表示チェック")
-    print("=" * 60)
-    print("※ このテストを実行する前に、ポート3001でアプリケーションが起動している必要があります")
+    print("Level 0 (練習) - Issue E: ヘッダーのスタイルの区切りチェック")
     print("=" * 60)
 
-    result = test_spot_rating_display()
+    result = test_header_declarations()
 
     print("=" * 60)
     if result:

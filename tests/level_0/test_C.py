@@ -1,107 +1,63 @@
 #!/usr/bin/env python3
 """
 Level 0 (練習) - Issue C のテストスクリプト
-問題: 施設一覧ページで「3号館」のボタンを押すと施設が1件も表示されない
-期待: 「3号館」のボタンを押すと、3号館にある施設だけが表示されること
+問題: トップページのいちばん上の背景画像（校舎のイラスト）が表示されない
+期待: styles.css の .hero の背景画像が、実際にある画像ファイルを指していること
 """
 
+import re
 import sys
-from playwright.sync_api import sync_playwright
+from pathlib import Path
 
 
-def get_visible_spot_areas(page):
+def test_hero_background_image():
     """
-    表示されている施設の「場所」（.spot-area の文字）を一覧で返す
+    styles.css内の.heroの背景画像のパスが、実際にあるファイルを指しているかをチェック
     """
-    return page.evaluate('''() => {
-        const items = document.querySelectorAll('.spot-item');
-        return Array.from(items).filter(item => {
-            const style = window.getComputedStyle(item);
-            return style.display !== 'none';
-        }).map(item => {
-            const area = item.querySelector('.spot-area');
-            return area ? area.textContent.trim() : '';
-        });
-    }''')
+    project_root = Path(__file__).parent.parent.parent
+    frontend_dir = project_root / "frontend"
+    styles_css = frontend_dir / "styles.css"
 
+    if not styles_css.exists():
+        print(f"❌ エラー: {styles_css} が見つかりません")
+        return False
 
-def test_area_filter_bldg3():
-    """
-    spots.htmlの棟フィルターで、押したボタンの棟の施設だけが表示されるかをチェック
-    """
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page()
+    with open(styles_css, 'r', encoding='utf-8') as f:
+        content = f.read()
 
-        try:
-            # spots.htmlにアクセス
-            page.goto('http://localhost:3001/spots.html', wait_until='networkidle')
+    # .hero のスタイルを探す（.hero-overlay や .hero h1 は対象にしない）
+    block_match = re.search(r'\.hero\s*\{([^}]*)\}', content)
 
-            if page.locator('.spot-item').count() == 0:
-                print("❌ エラー: 施設が1件も読み込まれていません")
-                browser.close()
-                return False
+    if not block_match:
+        print("❌ エラー: .hero のスタイルが見つかりません")
+        return False
 
-            # 「2号館」は、3号館の施設が混ざっていないことを確かめるために押す
-            test_sequence = [
-                "3号館",
-                "2号館"
-            ]
+    # 背景画像のパスを探す
+    # パターン: url('パス') / url("パス") / url(パス)
+    url_match = re.search(r'url\(\s*[\'"]?([^\'")]+)[\'"]?\s*\)', block_match.group(1))
 
-            all_valid = True
+    if not url_match:
+        print("❌ エラー: .hero の背景画像（url(...)）が見つかりません")
+        return False
 
-            for button_text in test_sequence:
-                button = page.locator('.area-btn', has_text=button_text)
-                if button.count() == 0:
-                    print(f"❌ エラー: 「{button_text}」のボタンが見つかりません")
-                    browser.close()
-                    return False
+    image_path = url_match.group(1).strip()
+    print(f"検出された背景画像のパス: {image_path}")
 
-                button.click()
-                page.wait_for_timeout(500)  # クリック後の処理を待つ
-
-                visible_areas = get_visible_spot_areas(page)
-
-                print(f"\n「{button_text}」クリック後:")
-                print(f"  表示されている施設: {len(visible_areas)}件")
-
-                if len(visible_areas) == 0:
-                    print(f"  ❌ 施設が1件も表示されていません")
-                    all_valid = False
-                    continue
-
-                wrong_areas = [area for area in visible_areas if button_text not in area]
-                if wrong_areas:
-                    print(f"  ❌ {button_text}ではない施設が表示されています")
-                    for area in wrong_areas:
-                        print(f"    - {area}")
-                    all_valid = False
-                else:
-                    print(f"  ✅ すべて{button_text}の施設です")
-
-            browser.close()
-
-            if all_valid:
-                print("\n✅ 合格: 棟フィルターで、押したボタンの棟の施設だけが表示されています")
-                return True
-            else:
-                print("\n❌ 不合格: 棟フィルターの表示に問題があります。Issue Cの「どうあるべきか」を確認してください。")
-                return False
-
-        except Exception as e:
-            print(f"❌ エラー: テスト実行中にエラーが発生しました: {e}")
-            browser.close()
-            return False
+    # パスは styles.css のあるフォルダ（frontend）から見た場所
+    if (frontend_dir / image_path).is_file():
+        print(f"✅ 合格: 背景画像のファイルが見つかりました")
+        return True
+    else:
+        print("❌ 不合格: 背景画像のパスの場所に、ファイルがありません。Issue Cの「どうあるべきか」を確認してください。")
+        return False
 
 
 def main():
     print("=" * 60)
-    print("Level 0 (練習) - Issue C: 棟フィルターの表示チェック")
-    print("=" * 60)
-    print("※ このテストを実行する前に、ポート3001でアプリケーションが起動している必要があります")
+    print("Level 0 (練習) - Issue C: トップページの背景画像のパスチェック")
     print("=" * 60)
 
-    result = test_area_filter_bldg3()
+    result = test_hero_background_image()
 
     print("=" * 60)
     if result:

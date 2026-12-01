@@ -7,43 +7,35 @@
  -->
 
 ## 画面・API (Page or API):
-/spots.html
+/index.html
 
 ## 問題の簡単な説明 (Explain the problem):
-施設一覧ページの「棟から探す」で「3号館」ボタンをクリックすると、施設が1件も表示されません。3号館にある施設（図書室、ラーニングコモンズ）は、「2号館」ボタンをクリックしたときに表示されます。
+トップページのいちばん上の背景画像（校舎のイラスト）が表示されていません。背景が濃い緑色の1色になっています。
 
 ## どうあるべきか (To be):
- - 「3号館」ボタンをクリックしたら、3号館にある施設（図書室、ラーニングコモンズ）だけが表示されるべきです。
- - 「2号館」ボタンをクリックしたら、2号館にある施設だけが表示されるべきです。
+ - 「ようこそ、キャンパスライフNAVIへ」の後ろに、校舎のイラストが表示されるべきです。
+ - CSSに書いた画像のパスは、実際にある画像ファイルを指している必要があります。
 
 ## 再現する手順 (Steps to reproduce the problem):
- 1. Docker でアプリを起動し、ブラウザで `/spots.html` にアクセスする
- 2. 「棟から探す」セクションで「3号館」ボタンをクリックする
- 3. 施設が1件も表示されないことを確認
- 4. 次に「2号館」ボタンをクリックする
- 5. 場所が「3号館 2階」の図書室と、「3号館 1階」のラーニングコモンズが表示されていることを確認
+ 1. ブラウザで `/index.html` にアクセスする（`frontend/index.html` をブラウザで直接開いても確認できます）
+ 2. ページ上部の「ようこそ、キャンパスライフNAVIへ」の後ろの背景を確認する
+ 3. 校舎のイラストがなく、濃い緑色の1色になっていることを確認
 
 ## その他の情報 (Other information):
 **該当コード箇所:**
-`frontend/spots.js` 93行目付近（`loadSpotsFromDatabase` 関数）
+`frontend/styles.css` 54行目付近
 
-```javascript
-// 棟を判定（HTMLのボタンと一致するように）
-let area = 'other';
-if (spot.address.includes('1号館')) {
-    area = 'bldg1';
-} else if (spot.address.includes('2号館')) {
-    area = 'bldg2';
-} else if (spot.address.includes('3号館')) {
-    area = 'bldg2'; // 3号館なのに、2号館のコードになっている
-} else if (spot.address.includes('4号館') || spot.spot_name.includes('スタジオ')) {
-    area = 'bldg4';
+```css
+.hero {
+    background: url('assets/images/ui/hero-bg.png') center/cover;  /* ← 画像のパスを確認しましょう */
+    height: 500px;
+    /* ... */
 }
 ```
 
 **ヒント:**
-- 施設の場所（`spot.address`）の文字から、棟のコード（`bldg1`、`bldg2` など）を決めています
-- ボタンをクリックすると、そのボタンの棟のコードと同じコードを持つ施設だけが表示されます。ボタンのコードは `frontend/spots.html` の `filterByArea('bldg3', this)` で確認できます
+- `url('...')` の中には、画像ファイルの場所を `frontend` フォルダから見たパスで書きます
+- `frontend/assets/images/ui/` フォルダを開いて、中にある画像ファイルの名前と見比べてみましょう
 - これは練習用の問題です。点数には入りません
 
 **現在の画面:**

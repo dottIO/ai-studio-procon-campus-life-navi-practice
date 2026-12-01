@@ -90,7 +90,7 @@ async function loadSpotsFromDatabase() {
             } else if (spot.address.includes('2号館')) {
                 area = 'bldg2';
             } else if (spot.address.includes('3号館')) {
-                area = 'bldg2'; // バグ: 3号館の施設に2号館のコードを付けている
+                area = 'bldg3';
             } else if (spot.address.includes('4号館') || spot.spot_name.includes('スタジオ')) {
                 area = 'bldg4';
             } else if (spot.address.includes('5号館') || spot.spot_name.includes('食堂')) {
@@ -106,7 +106,7 @@ async function loadSpotsFromDatabase() {
             const hasHalfStar = spot.avg_rating % 1 >= 0.5;
             const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
             const starsHtml = '★'.repeat(fullStars) + (hasHalfStar ? '☆' : '') + '☆'.repeat(emptyStars);
-            const ratingText = spot.review_count === 0 ? `${starsHtml} ${spot.avg_rating.toFixed(1)} (${spot.review_count}件)` : '評価なし'; // バグ: 条件が逆になっている
+            const ratingText = spot.review_count > 0 ? `${starsHtml} ${spot.avg_rating.toFixed(1)} (${spot.review_count}件)` : '評価なし';
 
             spotElement.innerHTML = `
                 <div class="spot-image" style="overflow: hidden;">
