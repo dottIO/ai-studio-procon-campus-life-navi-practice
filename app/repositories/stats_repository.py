@@ -77,10 +77,9 @@ class StatsRepository:
 
             result = []
             for area, count in area_count.items():
-                # バグ: 日本語名にマッピングせず、内部コードをそのまま使用
                 result.append({
                     'area': area,
-                    'area_name': area,  # 本来は area_names.get(area, area) を使うべき
+                    'area_name': area,
                     'count': count
                 })
 

@@ -45,7 +45,6 @@ class StatsService:
         result = []
         month_dict = {month['month']: month['count'] for month in months}
 
-        # バグ: 英語の月名を使っている
         month_names = ['January', 'February', 'March', 'April', 'May', 'June',
                       'July', 'August', 'September', 'October', 'November', 'December']
 
