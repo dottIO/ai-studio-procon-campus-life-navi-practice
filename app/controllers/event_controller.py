@@ -27,7 +27,7 @@ def get_events():
 
     return jsonify(events)
     # except Exception as e:
-    #     return jsonify({'error': str(e)}), 500
+    #     return jsonify({'error': '行事の取得に失敗しました'}), 500
 
 @event_bp.route('/events/search', methods=['GET'])
 def search_events():
@@ -41,4 +41,4 @@ def search_events():
     events = event_service.search_events(keyword)
     return jsonify(events)
     # except Exception as e:
-    #     return jsonify({'error': str(e)}), 500
+    #     return jsonify({'error': '行事の検索に失敗しました'}), 500
