@@ -51,7 +51,7 @@ jobs:
         if: steps.check.outputs.should_run == 'true'
         id: test
         run: |
-          docker exec campus-life-navi-app python3 tests/level_${{ matrix.level }}/test_${{ matrix.issue }}.py > test_output.txt 2>&1
+          docker exec campus-life-navi-practice python3 tests/level_${{ matrix.level }}/test_${{ matrix.issue }}.py > test_output.txt 2>&1
           cat test_output.txt
         continue-on-error: true
 

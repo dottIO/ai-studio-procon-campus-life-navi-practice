@@ -1,5 +1,9 @@
 # Python 3.11をベースイメージとして使用
-FROM python:3.11-slim
+# なぜ mirror.gcr.io から取るか: Docker Hub はログインしないと、同じ IP アドレスから6時間に100回までしか取得できない。
+# 学校では全員が同じ IP アドレスになることがあるので、Google の Docker Hub ミラーから取る。
+# @sha256 で中身を固定しているので、どこから取っても Docker Hub の python:3.11-slim と同じイメージになる。
+# ミラーから取れないときは、FROM python:3.11-slim@sha256:（同じ値）に戻す。
+FROM mirror.gcr.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 
 # 作業ディレクトリを設定
 WORKDIR /app

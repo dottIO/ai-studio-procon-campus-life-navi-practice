@@ -1,7 +1,7 @@
 services:
   web:
     build: .
-    container_name: campus-life-navi-app
+    container_name: campus-life-navi-practice
     ports:
       - "3001:3001"
     volumes:
